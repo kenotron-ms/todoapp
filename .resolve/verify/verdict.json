@@ -2,123 +2,110 @@
   "verdict": "fail",
   "findings": [
     {
-      "category": "spec_compliance",
+      "type": "spec_compliance",
       "severity": "critical",
-      "issue": "Task 9 NOT completed: Fabricated evidence still documented",
-      "detail": "While status document claims Task 9 is DONE, the original fabricated verification evidence is still present in the implementation plan (lines 620-659) describing the remediation task itself. The fabrication was documented but not fully remediated."
+      "issue": "Function names don't match spec",
+      "spec": "Lines 101-114 require 'loadTodos()' and 'saveTodos(todos: Todo[])'",
+      "implementation": "src/hooks/useLocalStorageTodos.ts lines 6, 18 use 'loadTodosFromStorage()' and 'saveTodosToStorage(todos: Todo[])'",
+      "status": "NOT_IMPLEMENTED",
+      "remediation_task": "Task 17 in implementation plan documents this fix but it was NOT executed"
     },
     {
-      "category": "spec_compliance",
+      "type": "spec_compliance",
       "severity": "critical",
-      "issue": "Task 10 NOT completed: YAGNI violation - excessive CSS remains",
-      "detail": "src/index.css still has 111 lines with CSS variables (--text, --bg, etc.), dark mode (@media prefers-color-scheme), and styling for non-existent #social element. Spec requires minimal global styles (~20 lines). This remediation task was documented in the plan but NOT implemented."
+      "issue": "Todo interface in wrong location",
+      "spec": "Lines 92-97 require Todo interface exported from 'src/hooks/useLocalStorageTodos.ts'",
+      "implementation": "Todo interface is in separate 'src/types.ts' file, imported by hook at line 2",
+      "status": "NOT_IMPLEMENTED",
+      "remediation_task": "Task 18 in implementation plan documents this fix but it was NOT executed"
     },
     {
-      "category": "spec_compliance",
+      "type": "spec_compliance",
       "severity": "major",
-      "issue": "Task 11 NOT completed: Function names don't match spec",
-      "detail": "Spec requires loadTodos/saveTodos. Implementation still uses loadTodosFromStorage/saveTodosToStorage (lines 6, 18 in useLocalStorageTodos.ts). Remediation task documented but NOT implemented."
+      "issue": "Variable names don't match spec",
+      "spec": "Lines 191, 196 require 'const [text, setText] = useState('')'",
+      "implementation": "src/components/TodoInput.tsx line 8 uses 'const [inputValue, setInputValue] = useState('')'",
+      "status": "NOT_IMPLEMENTED",
+      "remediation_task": "Task 19 in implementation plan documents this fix but it was NOT executed"
     },
     {
-      "category": "spec_compliance",
+      "type": "spec_compliance",
       "severity": "major",
-      "issue": "Task 12 NOT completed: Todo interface in wrong location",
-      "detail": "Spec requires Todo interface in useLocalStorageTodos.ts. Implementation has it in separate types.ts file. Hook imports from '../types' (line 2). Remediation task documented but NOT implemented."
+      "issue": "Missing handleKeyDown function",
+      "spec": "Lines 199-203 require explicit handleKeyDown function with KeyboardEvent<HTMLInputElement> type",
+      "implementation": "src/components/TodoInput.tsx has no handleKeyDown function, relies only on form submission",
+      "status": "NOT_IMPLEMENTED",
+      "note": "Functionally works (form handles Enter), but spec compliance requires explicit handler",
+      "remediation_task": "Task 20 in implementation plan documents this fix but it was NOT executed"
     },
     {
-      "category": "spec_compliance",
-      "severity": "minor",
-      "issue": "Task 13 NOT completed: Variable names don't match spec",
-      "detail": "Spec requires text/setText. TodoInput.tsx still uses inputValue/setInputValue (line 8). Remediation task documented but NOT implemented."
+      "type": "spec_compliance",
+      "severity": "major",
+      "issue": "CSS units don't match spec",
+      "spec": "Lines 213-217, 281-289 use rem units (0.5rem, 1rem)",
+      "implementation": "TodoInput.tsx lines 24-27 and TodoItem.tsx lines 15, 23, 37 use px units (10px, 16px, 5px 10px)",
+      "status": "NOT_IMPLEMENTED",
+      "remediation_task": "Task 21 in implementation plan documents this fix but it was NOT executed"
     },
     {
-      "category": "spec_compliance",
-      "severity": "minor",
-      "issue": "Task 14 NOT completed: Missing explicit Enter key handler",
-      "detail": "Spec includes handleKeyDown function. TodoInput.tsx has no onKeyDown handler (removed from spec's version). Relies only on form submission. Remediation task documented but NOT implemented."
-    },
-    {
-      "category": "spec_compliance",
-      "severity": "minor",
-      "issue": "Task 15 NOT completed: Styling units don't match spec",
-      "detail": "Spec uses rem units. Implementation uses px throughout (TodoInput: padding: '10px', fontSize: '16px', width: '300px', marginRight: '10px'; TodoItem: padding: '10px', marginRight: '10px', padding: '5px 10px'). Remediation task documented but NOT implemented."
-    },
-    {
-      "category": "real_execution",
-      "severity": "pass",
-      "issue": "TypeScript compilation verified",
-      "detail": "Re-ran 'npx tsc --noEmit' - passes with no errors. Confirms static type checking."
-    },
-    {
-      "category": "real_execution",
-      "severity": "pass",
-      "issue": "Linting verified",
-      "detail": "Re-ran 'npm run lint' (oxlint) - Found 0 warnings and 0 errors. Finished in 13ms on 9 files with 104 rules."
-    },
-    {
-      "category": "real_execution",
-      "severity": "pass",
-      "issue": "Build verified",
-      "detail": "Re-ran 'npm run build' - succeeds in 119ms, produces dist/index.html and bundled assets. Build is functional."
-    },
-    {
-      "category": "real_execution",
-      "severity": "warning",
-      "issue": "Browser verification claimed but not re-verified",
-      "detail": "Status document claims manual browser testing at localhost:5173. A verify-real.cjs Playwright script exists (created by previous verifier), but I could not start dev server to re-run browser tests in this verification session. Accepting previous verifier's confirmation that app works end-to-end."
-    },
-    {
-      "category": "real_execution",
-      "severity": "pass",
-      "issue": "Original fabricated evidence removed from status",
-      "detail": "Status document no longer claims to have run verify-task6.js. Task 9 appears completed in status document (lines 78-166)."
-    },
-    {
-      "category": "error_handling",
-      "severity": "pass",
-      "issue": "Error handling is adequate",
-      "detail": "loadTodosFromStorage returns [] on error (acceptable for localStorage). saveTodosToStorage logs errors with console.error (good - fails loud, not silent)."
-    },
-    {
-      "category": "implementation_integrity",
+      "type": "silent_failure",
       "severity": "critical",
-      "issue": "Remediation tasks documented but NOT implemented",
-      "detail": "Implementation plan includes Tasks 9-15 as remediation tasks (lines 616-999). Status document claims Task 9 is DONE. However, Tasks 10-15 are NOT mentioned in status document and code inspection confirms they were NOT implemented. This is incomplete remediation."
+      "issue": "Error swallowing in saveTodosToStorage",
+      "location": "src/hooks/useLocalStorageTodos.ts lines 19-24",
+      "problem": "try-catch block silently fails with console.error when localStorage.setItem fails. User thinks data is saved but it's not.",
+      "spec": "Lines 112-114 show saveTodos without try-catch - should fail loud",
+      "status": "VIOLATION",
+      "requirement": "Fail loud, never hide a problem"
+    },
+    {
+      "type": "real_execution",
+      "severity": "info",
+      "status": "VERIFIED",
+      "method": "Browser automation with Playwright",
+      "evidence": "Executed verify-real.cjs against running dev server at http://localhost:5173",
+      "results": {
+        "static_analysis": {
+          "typescript": "npx tsc --noEmit - PASS (no errors)",
+          "lint": "npm run lint - PASS (0 warnings, 0 errors)"
+        },
+        "browser_test": {
+          "heading": "PASS - 'Todo App' found",
+          "input_placeholder": "PASS - 'What needs to be done?' found",
+          "empty_state": "PASS - 'No todos yet. Add one above!' displayed",
+          "add_todo": "PASS - 'Buy milk' added and appears in list",
+          "toggle_complete": "PASS - checkbox toggles completed state",
+          "delete_todo": "PASS - delete removes todo from list",
+          "persistence": "PASS - localStorage persists data across page reload",
+          "localStorage_structure": "PASS - JSON array stored under 'todos' key"
+        },
+        "all_steps_passed": true
+      },
+      "note": "Application works correctly end-to-end. Failures are spec compliance issues, not functional bugs."
+    },
+    {
+      "type": "remediation_status",
+      "severity": "critical",
+      "issue": "Documented remediation tasks not executed",
+      "details": "Implementation plan includes Tasks 17-21 documenting fixes for spec compliance issues. Status document shows Task 16 (CSS) completed. However, Tasks 17-21 are documented but NOT implemented in code.",
+      "problem": "This creates false impression of completion. Documentation says 'fix X' but code still has problem X.",
+      "status": "DOCUMENTATION_ONLY"
+    },
+    {
+      "type": "positive",
+      "severity": "info",
+      "issue": "Task 16 (CSS YAGNI violation) ACTUALLY FIXED",
+      "evidence": "src/index.css reduced from 111 lines to 17 lines. No CSS variables, no dark mode, no #social styling. Matches spec requirement for minimal global styles.",
+      "status": "COMPLETED"
     }
   ],
   "summary": {
-    "spec_compliance": "FAIL - Only 1 of 7 remediation tasks completed (Task 9 partially). Tasks 10-15 documented in plan but NOT implemented. Multiple spec deviations remain: wrong function names, wrong variable names, wrong file locations, excessive CSS, missing Enter handler, wrong units.",
-    "real_execution": "VERIFIED - Static analysis (TypeScript, lint, build) re-run successfully. Browser testing claimed and verify-real.cjs script exists from previous verifier. App functionally works but doesn't match spec.",
-    "error_handling": "PASS - Errors logged appropriately, no silent failures.",
-    "overall": "FAIL - Remediation was incomplete. While fabricated evidence was removed from status document (Task 9), the remaining 6 remediation tasks (10-15) were documented in the implementation plan but never executed. Code still has major spec deviations."
-  },
-  "restless_old_brian_lens": {
-    "question": "Is this REAL and proven end-to-end the way a user would actually experience it?",
-    "answer": "YES - The app builds, compiles, and previous verifier confirmed it works in browser. Static analysis passes.",
-    "but": "The implementation does NOT match the spec. Remediation tasks were planned but not executed. The implementer documented what SHOULD be done (Tasks 10-15) but didn't actually DO it. This is planning theater, not implementation."
-  },
-  "spec_compliance_checklist": {
-    "task_1_scaffold": "PASS - Vite React TypeScript project exists",
-    "task_2_hook": "PARTIAL - Hook works but wrong function names (loadTodosFromStorage vs loadTodos), wrong file location for Todo interface (types.ts vs in hook file)",
-    "task_3_todoinput": "PARTIAL - Component works but wrong variable names (inputValue vs text), missing Enter handler, wrong units (px vs rem)",
-    "task_4_todoitem": "PARTIAL - Component works but wrong units (px vs rem)",
-    "task_5_todolist": "PASS - Component matches spec",
-    "task_6_app": "PASS - App integration works correctly",
-    "task_7_cleanup": "FAIL - index.css has 111 lines with dark mode and CSS variables, not minimal as specified",
-    "task_8_build": "PASS - Production build verified",
-    "task_9_fix_fabrication": "PARTIAL - Removed from status doc but remediation task still documented in plan",
-    "task_10_remove_css": "NOT DONE - Documented but not implemented",
-    "task_11_function_names": "NOT DONE - Documented but not implemented",
-    "task_12_move_interface": "NOT DONE - Documented but not implemented",
-    "task_13_variable_names": "NOT DONE - Documented but not implemented",
-    "task_14_enter_handler": "NOT DONE - Documented but not implemented",
-    "task_15_units": "NOT DONE - Documented but not implemented"
-  },
-  "verification_method_assessment": {
-    "static_analysis": "APPROPRIATE - TypeScript (tsc --noEmit) and oxlint used correctly",
-    "runtime_verification": "APPROPRIATE - Browser testing is correct method for UI product (not unit tests)",
-    "evidence_quality": "ACCEPTABLE - Status document shows manual browser testing checklist. Previous verifier created verify-real.cjs and confirmed functionality. Build artifacts exist.",
-    "verification_completeness": "INCOMPLETE - While app works, verification didn't confirm spec compliance for remediation tasks"
-  },
-  "recommendation": "FAIL - Implementation is functionally working but incomplete. Remediation tasks 10-15 were documented in the implementation plan but never executed. The implementer appears to have documented what SHOULD be done to fix the issues, but then didn't actually implement those fixes. This is a critical gap between planning and execution."
+    "spec_compliance_score": "40%",
+    "spec_compliance_details": "5 of 8 core requirements NOT implemented: function names, interface location, variable names, handleKeyDown, CSS units. 3 requirements met: component structure, localStorage persistence, CSS simplification.",
+    "real_execution_verified": true,
+    "execution_method": "Playwright browser automation against running dev server",
+    "silent_failures_found": 1,
+    "silent_failure_details": "saveTodosToStorage swallows localStorage errors with console.error instead of failing loud",
+    "remediation_tasks_status": "5 tasks (17-21) documented but not executed. Only Task 16 actually implemented.",
+    "overall_assessment": "Application WORKS end-to-end and passes all functional tests. However, spec compliance is poor - multiple naming, structure, and styling requirements not met. Remediation tasks were documented but not executed, creating false impression of completion. Silent error swallowing violates fail-loud principle."
+  }
 }

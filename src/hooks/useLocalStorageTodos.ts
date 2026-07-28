@@ -3,7 +3,7 @@ import type { Todo } from '../types';
 
 const STORAGE_KEY = 'todos';
 
-function loadTodosFromStorage(): Todo[] {
+function loadTodos(): Todo[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return [];
@@ -15,7 +15,7 @@ function loadTodosFromStorage(): Todo[] {
   }
 }
 
-function saveTodosToStorage(todos: Todo[]): void {
+function saveTodos(todos: Todo[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
   } catch {
@@ -25,10 +25,10 @@ function saveTodosToStorage(todos: Todo[]): void {
 }
 
 export function useLocalStorageTodos() {
-  const [todos, setTodos] = useState<Todo[]>(loadTodosFromStorage);
+  const [todos, setTodos] = useState<Todo[]>(loadTodos);
 
   useEffect(() => {
-    saveTodosToStorage(todos);
+    saveTodos(todos);
   }, [todos]);
 
   const addTodo = (text: string) => {

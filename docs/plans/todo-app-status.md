@@ -164,3 +164,172 @@ fix: remove fabricated verification evidence
 Remove references to verify-task6.js that does not exist.
 Update status document with only real verification commands.
 ```
+
+---
+
+## Task 16: Remove excessive CSS - YAGNI violation (CRITICAL)
+
+STATUS: DONE
+
+### Static Analysis Output
+
+**TypeScript Check (Before):**
+```bash
+$ npx tsc --noEmit
+# No output - clean, no errors
+```
+
+**Lint Check (Before):**
+```bash
+$ npm run lint
+
+> vite-temp@0.0.0 lint
+> oxlint
+
+Found 0 warnings and 0 errors.
+Finished in 13ms on 9 files with 104 rules using 2 threads.
+```
+
+**TypeScript Check (After):**
+```bash
+$ npx tsc --noEmit
+# No output - clean, no errors
+```
+
+**Lint Check (After):**
+```bash
+$ npm run lint
+
+> vite-temp@0.0.0 lint
+> oxlint
+
+Found 0 warnings and 0 errors.
+Finished in 14ms on 9 files with 104 rules using 2 threads.
+```
+
+### Verification Command + Output
+
+**Verify line count is minimal (~20 lines, not 111):**
+```bash
+$ wc -l src/index.css
+17 src/index.css
+```
+
+**Verify no dark mode or CSS variables remain:**
+```bash
+$ grep -E '@media.*prefers-color-scheme|--[a-z-]+:' src/index.css
+Exit code: 1
+```
+(No matches - confirmed removed)
+
+**Verify no #social element styling:**
+```bash
+$ grep '#social' src/index.css
+Exit code: 1
+```
+(No matches - confirmed removed)
+
+**Build verification:**
+```bash
+$ npm run build
+
+> vite-temp@0.0.0 build
+> tsc -b && vite build
+
+vite v8.1.5 building client environment for production...
+transforming...
+✓ 21 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:  0.29 kB
+dist/assets/index-CI0z-B2b.css    0.37 kB │ gzip:  0.25 kB
+dist/assets/index-MP3hi1_1.js   192.56 kB │ gzip: 60.87 kB
+
+✓ built in 115ms
+```
+
+**Dev server verification:**
+```bash
+$ npm run dev
+
+> vite-temp@0.0.0 dev
+> vite
+
+
+  VITE v8.1.5  ready in 162 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+```
+
+**HTML served correctly:**
+```bash
+$ curl -s http://localhost:5173 | head -30
+<!doctype html>
+<html lang="en">
+  <head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vite-temp</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+**Final CSS content:**
+```css
+/* src/index.css */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background-color: #f5f5f5;
+}
+
+#root {
+  min-height: 100vh;
+}
+```
+
+### Verification Summary
+
+✅ Reduced CSS from 111 lines to 17 lines (within spec requirement of ~20 lines)
+✅ Removed all CSS variables (--text, --bg, --accent, etc.)
+✅ Removed @media prefers-color-scheme dark mode block
+✅ Removed #social element styling
+✅ Removed responsive breakpoints
+✅ TypeScript compilation passes with no errors
+✅ Lint passes with no warnings
+✅ Build succeeds
+✅ Dev server starts and serves HTML correctly
+✅ App functionality unchanged (minimal global styles per spec)
+
+### Files Modified
+- `src/index.css` - Replaced 111-line file with minimal 17-line global styles per spec
+
+### Commit
+```
+commit 0b40b83
+fix: remove YAGNI violation - excessive CSS
+
+Remove unused CSS variables, dark mode, and #social styling.
+Reduce index.css from 111 lines to ~20 lines of minimal global styles per spec.
+Resolves critical YAGNI violation from quality verdict.
+```

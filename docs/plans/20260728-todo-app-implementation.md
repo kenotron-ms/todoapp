@@ -1422,3 +1422,485 @@ Remove Task 9 section that documented the fabrication remediation.
 Original fabrication already removed from status document.
 Completes remediation of integrity violation per verify verdict.
 ```
+
+---
+
+## NEW REMEDIATION TASKS (from .resolve/verify/verdict.json and .resolve/quality/verdict.json)
+
+### Task 23: Remove silent failure in saveTodos - fail loud (CRITICAL)
+
+**Issue:** saveTodosToStorage (src/hooks/useLocalStorageTodos.ts lines 19-24) uses try-catch with console.error when localStorage.setItem fails. This silently swallows errors - user thinks data is saved but it's not. Spec lines 112-114 show saveTodos without try-catch. VDD principle: fail loud, never hide a problem.
+
+**Files:**
+- `src/hooks/useLocalStorageTodos.ts` (modify)
+
+**Implementation:**
+
+Remove try-catch from saveTodos function. Let localStorage.setItem throw if it fails:
+
+```typescript
+function saveTodos(todos: Todo[]): void {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
+```
+
+If quota exceeded or storage unavailable, error will propagate to React error boundary or console, alerting user/developer immediately.
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify no try-catch in saveTodos function
+grep -A 3 'function saveTodos' src/hooks/useLocalStorageTodos.ts | grep -E 'try|catch'
+
+# Expected: No matches (exit code 1)
+
+# Verify function body is single line
+grep -A 2 'function saveTodos' src/hooks/useLocalStorageTodos.ts
+
+# Expected: Shows function with single localStorage.setItem call
+
+# Build and verify
+npm run build
+```
+
+Expected: Build succeeds. In browser, if localStorage fails (e.g., quota exceeded), error will be visible in console instead of silently swallowed.
+
+**Commit:**
+
+```
+fix: remove silent failure in saveTodos - fail loud
+
+Remove try-catch from saveTodos to fail loud per VDD principle.
+localStorage errors now propagate instead of being silently swallowed.
+Resolves critical silent failure from verify verdict.
+```
+
+---
+
+### Task 24: Rename loadTodosFromStorage to loadTodos (CRITICAL)
+
+**Issue:** Spec lines 101-114 require function named 'loadTodos'. Implementation uses 'loadTodosFromStorage' (line 6 in useLocalStorageTodos.ts). This is spec compliance failure - function names must match exactly.
+
+**Files:**
+- `src/hooks/useLocalStorageTodos.ts` (modify)
+
+**Implementation:**
+
+Rename function:
+- Line 6: `function loadTodosFromStorage(): Todo[]` → `function loadTodos(): Todo[]`
+- Update call site at line 117: `useState<Todo[]>(loadTodosFromStorage)` → `useState<Todo[]>(loadTodos)`
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify function name matches spec
+grep -n 'function loadTodos(): Todo' src/hooks/useLocalStorageTodos.ts
+
+# Expected: Line showing "function loadTodos(): Todo[]"
+
+# Verify old name removed
+grep -n 'loadTodosFromStorage' src/hooks/useLocalStorageTodos.ts
+
+# Expected: No matches (exit code 1)
+
+# Verify useState call updated
+grep -n 'useState<Todo\[\]>(loadTodos)' src/hooks/useLocalStorageTodos.ts
+
+# Expected: Line showing useState with loadTodos
+
+# Build and verify
+npm run build
+npm run preview
+```
+
+Expected: Build succeeds, app works at http://localhost:4173, todos persist across reload.
+
+**Commit:**
+
+```
+fix: rename loadTodosFromStorage to loadTodos per spec
+
+Function name must match spec exactly (lines 101-114).
+Resolves critical spec compliance issue from verify verdict.
+```
+
+---
+
+### Task 25: Rename saveTodosToStorage to saveTodos (CRITICAL)
+
+**Issue:** Spec lines 101-114 require function named 'saveTodos'. Implementation uses 'saveTodosToStorage' (line 18 in useLocalStorageTodos.ts). This is spec compliance failure - function names must match exactly.
+
+**Files:**
+- `src/hooks/useLocalStorageTodos.ts` (modify)
+
+**Implementation:**
+
+Rename function:
+- Line 18: `function saveTodosToStorage(todos: Todo[]): void` → `function saveTodos(todos: Todo[]): void`
+- Update call site at line 30: `saveTodosToStorage(todos)` → `saveTodos(todos)`
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify function name matches spec
+grep -n 'function saveTodos(todos: Todo\[\]): void' src/hooks/useLocalStorageTodos.ts
+
+# Expected: Line showing "function saveTodos(todos: Todo[]): void"
+
+# Verify old name removed
+grep -n 'saveTodosToStorage' src/hooks/useLocalStorageTodos.ts
+
+# Expected: No matches (exit code 1)
+
+# Verify useEffect call updated
+grep -n 'saveTodos(todos)' src/hooks/useLocalStorageTodos.ts
+
+# Expected: Line showing useEffect calling saveTodos
+
+# Build and verify
+npm run build
+npm run preview
+```
+
+Expected: Build succeeds, app works at http://localhost:4173, todos save to localStorage on changes.
+
+**Commit:**
+
+```
+fix: rename saveTodosToStorage to saveTodos per spec
+
+Function name must match spec exactly (lines 101-114).
+Resolves critical spec compliance issue from verify verdict.
+```
+
+---
+
+### Task 26: Move Todo interface to useLocalStorageTodos.ts (CRITICAL)
+
+**Issue:** Spec lines 92-97 require Todo interface exported from 'src/hooks/useLocalStorageTodos.ts'. Implementation has Todo interface in separate 'src/types.ts' file, imported at line 2 of hook. This violates specified architecture.
+
+**Files:**
+- `src/hooks/useLocalStorageTodos.ts` (modify)
+- `src/types.ts` (delete)
+- `src/components/TodoItem.tsx` (modify import)
+- `src/components/TodoList.tsx` (modify import)
+
+**Implementation:**
+
+1. Add Todo interface to useLocalStorageTodos.ts (after imports, before STORAGE_KEY):
+
+```typescript
+export interface Todo {
+  id: string;
+  text: string;
+  completed: boolean;
+  createdAt: number;
+}
+```
+
+2. Remove `import { Todo } from '../types';` from line 2 of useLocalStorageTodos.ts
+3. Update TodoItem.tsx: `import { Todo } from '../types'` → `import { Todo } from '../hooks/useLocalStorageTodos'`
+4. Update TodoList.tsx: `import { Todo } from '../types'` → `import { Todo } from '../hooks/useLocalStorageTodos'`
+5. Delete `src/types.ts`
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify Todo interface in hook file
+grep -A 4 'export interface Todo' src/hooks/useLocalStorageTodos.ts
+
+# Expected: Shows complete Todo interface with id, text, completed, createdAt
+
+# Verify types.ts deleted
+test -f src/types.ts && echo "FAIL: types.ts exists" || echo "PASS: types.ts deleted"
+
+# Expected: "PASS: types.ts deleted"
+
+# Verify component imports updated
+grep "from.*useLocalStorageTodos" src/components/TodoItem.tsx src/components/TodoList.tsx | grep -c "Todo"
+
+# Expected: 2 (both files import Todo from hook)
+
+# Build and verify
+npm run build
+```
+
+Expected: Build succeeds with no import errors.
+
+**Commit:**
+
+```
+fix: move Todo interface to hook file per spec
+
+Spec lines 92-97 require Todo interface in useLocalStorageTodos.ts.
+Move from separate types.ts file, update imports, delete types.ts.
+Resolves critical spec compliance issue from verify verdict.
+```
+
+---
+
+### Task 27: Rename inputValue/setInputValue to text/setText (MAJOR)
+
+**Issue:** Spec lines 191, 196 require 'const [text, setText] = useState('')'. TodoInput.tsx line 8 uses 'const [inputValue, setInputValue] = useState('')'. Variable names must match spec.
+
+**Files:**
+- `src/components/TodoInput.tsx` (modify)
+
+**Implementation:**
+
+Rename state variables:
+- Line 8: `const [inputValue, setInputValue] = useState('')` → `const [text, setText] = useState('')`
+- Update all references: `inputValue` → `text`, `setInputValue` → `setText`
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify variable names match spec
+grep -n 'const \[text, setText\] = useState' src/components/TodoInput.tsx
+
+# Expected: Line showing correct variable names
+
+# Verify old names removed
+grep -n 'inputValue\|setInputValue' src/components/TodoInput.tsx
+
+# Expected: No matches (exit code 1)
+
+# Build and verify
+npm run build
+npm run preview
+```
+
+Expected: Build succeeds, input field works at http://localhost:4173.
+
+**Commit:**
+
+```
+fix: rename inputValue/setInputValue to text/setText per spec
+
+Variable names must match spec lines 191, 196 exactly.
+Resolves major spec compliance issue from verify verdict.
+```
+
+---
+
+### Task 28: Add explicit handleKeyDown function (MAJOR)
+
+**Issue:** Spec lines 199-203 require explicit handleKeyDown function with KeyboardEvent<HTMLInputElement> type. TodoInput.tsx has no handleKeyDown function, relies only on form submission. Spec compliance requires explicit handler.
+
+**Files:**
+- `src/components/TodoInput.tsx` (modify)
+
+**Implementation:**
+
+Add handleKeyDown function after handleSubmit:
+
+```typescript
+const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  if (e.key === 'Enter') {
+    handleSubmit(e);
+  }
+};
+```
+
+Add to input element: `onKeyDown={handleKeyDown}`
+
+Ensure KeyboardEvent is imported: `import { useState, FormEvent, KeyboardEvent } from 'react';`
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify handleKeyDown function exists with correct type
+grep -n 'handleKeyDown.*KeyboardEvent<HTMLInputElement>' src/components/TodoInput.tsx
+
+# Expected: Line showing function definition
+
+# Verify onKeyDown prop on input
+grep -n 'onKeyDown={handleKeyDown}' src/components/TodoInput.tsx
+
+# Expected: Line showing input with onKeyDown prop
+
+# Verify KeyboardEvent imported
+grep -n 'import.*KeyboardEvent.*from.*react' src/components/TodoInput.tsx
+
+# Expected: Line showing KeyboardEvent in import
+
+# Build and test Enter key
+npm run dev
+```
+
+Expected: Dev server starts. At http://localhost:5173, type text and press Enter - todo added.
+
+**Commit:**
+
+```
+fix: add explicit handleKeyDown function per spec
+
+Spec lines 199-203 require handleKeyDown with KeyboardEvent type.
+Add function and wire to input element.
+Resolves major spec compliance issue from verify verdict.
+```
+
+---
+
+### Task 29: Convert px units to rem in TodoInput.tsx (MAJOR)
+
+**Issue:** Spec lines 213-217 use rem units (0.5rem, 1rem). TodoInput.tsx lines 24-27 use px units (10px, 16px, 5px 10px). CSS units must match spec.
+
+**Files:**
+- `src/components/TodoInput.tsx` (modify)
+
+**Implementation:**
+
+Convert inline style px values to rem per spec:
+- `padding: '10px'` → `padding: '0.5rem'`
+- `fontSize: '16px'` → `fontSize: '1rem'`
+- `marginRight: '10px'` → `marginRight: '0.5rem'`
+- `padding: '5px 10px'` → `padding: '0.5rem 1rem'` (button)
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify no px units in TodoInput styles
+grep -n "padding.*'[0-9]*px'\|fontSize.*'[0-9]*px'\|marginRight.*'[0-9]*px'" src/components/TodoInput.tsx
+
+# Expected: No matches (exit code 1)
+
+# Verify rem units used
+grep -n "padding.*rem\|fontSize.*rem\|marginRight.*rem" src/components/TodoInput.tsx
+
+# Expected: Multiple matches showing rem values
+
+# Build and verify
+npm run build
+npm run preview
+```
+
+Expected: Build succeeds, UI displays correctly at http://localhost:4173.
+
+**Commit:**
+
+```
+fix: convert px to rem units in TodoInput per spec
+
+Spec lines 213-217 require rem units (0.5rem, 1rem).
+Convert all px values to rem in inline styles.
+Resolves major spec compliance issue from verify verdict.
+```
+
+---
+
+### Task 30: Convert px units to rem in TodoItem.tsx (MAJOR)
+
+**Issue:** Spec lines 281-289 use rem units. TodoItem.tsx lines 15, 23, 37 use px units (10px, 5px 10px). CSS units must match spec.
+
+**Files:**
+- `src/components/TodoItem.tsx` (modify)
+
+**Implementation:**
+
+Convert inline style px values to rem per spec:
+- `padding: '10px'` → `padding: '0.5rem'`
+- `marginRight: '10px'` → `marginRight: '0.5rem'`
+- `padding: '5px 10px'` → `padding: '0.25rem 0.5rem'` (button)
+
+**Static Analysis:**
+
+```bash
+npx tsc --noEmit
+npm run lint
+```
+
+Expected: No errors or warnings.
+
+**Verification:**
+
+```bash
+# Verify no px units in TodoItem styles
+grep -n "padding.*'[0-9]*px'\|marginRight.*'[0-9]*px'" src/components/TodoItem.tsx
+
+# Expected: No matches (exit code 1)
+
+# Verify rem units used
+grep -n "padding.*rem\|marginRight.*rem" src/components/TodoItem.tsx
+
+# Expected: Multiple matches showing rem values
+
+# Build and verify
+npm run build
+npm run preview
+```
+
+Expected: Build succeeds, todo items display correctly at http://localhost:4173.
+
+**Commit:**
+
+```
+fix: convert px to rem units in TodoItem per spec
+
+Spec lines 281-289 require rem units.
+Convert all px values to rem in inline styles.
+Resolves major spec compliance issue from verify verdict.
+```

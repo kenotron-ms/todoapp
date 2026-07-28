@@ -333,3 +333,133 @@ Remove unused CSS variables, dark mode, and #social styling.
 Reduce index.css from 111 lines to ~20 lines of minimal global styles per spec.
 Resolves critical YAGNI violation from quality verdict.
 ```
+```
+
+---
+
+## Task 17: Rename functions to match spec (CRITICAL)
+
+STATUS: DONE
+
+### Static Analysis Output
+
+**TypeScript Check (Before):**
+```bash
+$ npx tsc --noEmit
+# No output - clean, no errors
+```
+
+**Lint Check (Before):**
+```bash
+$ npm run lint
+
+> vite-temp@0.0.0 lint
+> oxlint
+
+Found 0 warnings and 0 errors.
+Finished in 15ms on 9 files with 104 rules using 2 threads.
+```
+
+**TypeScript Check (After):**
+```bash
+$ npx tsc --noEmit
+# No output - clean, no errors
+```
+
+**Lint Check (After):**
+```bash
+$ npm run lint
+
+> vite-temp@0.0.0 lint
+> oxlint
+
+Found 0 warnings and 0 errors.
+Finished in 15ms on 9 files with 104 rules using 2 threads.
+```
+
+### Verification Command + Output
+
+**Verify function names match spec:**
+```bash
+$ grep -n 'function loadTodos\|function saveTodos' src/hooks/useLocalStorageTodos.ts
+6:function loadTodos(): Todo[] {
+18:function saveTodos(todos: Todo[]): void {
+```
+
+**Verify old names removed:**
+```bash
+$ grep -n 'loadTodosFromStorage\|saveTodosToStorage' src/hooks/useLocalStorageTodos.ts
+# Exit code: 1 (no matches - confirmed removed)
+```
+
+**Build verification:**
+```bash
+$ npm run build
+
+> vite-temp@0.0.0 build
+> tsc -b && vite build
+
+vite v8.1.5 building client environment for production...
+transforming...
+✓ 21 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:  0.29 kB
+dist/assets/index-CI0z-B2b.css    0.37 kB │ gzip:  0.25 kB
+dist/assets/index-MP3hi1_1.js   192.56 kB │ gzip: 60.87 kB
+
+✓ built in 113ms
+```
+
+**Preview server verification:**
+```bash
+$ npm run preview
+
+> vite-temp@0.0.0 preview
+> vite preview
+
+  ➜  Local:   http://localhost:4173/
+  ➜  Network: use --host to expose
+
+$ curl -s http://localhost:4173 | head -20
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vite-temp</title>
+    <script type="module" crossorigin src="/assets/index-MP3hi1_1.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CI0z-B2b.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+```
+
+### Verification Summary
+
+✅ Function `loadTodosFromStorage` renamed to `loadTodos` (line 6)
+✅ Function `saveTodosToStorage` renamed to `saveTodos` (line 18)
+✅ Call site updated in useState (line 28)
+✅ Call site updated in useEffect (line 31)
+✅ No old function names remain in the file
+✅ TypeScript compilation passes with no errors
+✅ Lint passes with no warnings
+✅ Build succeeds
+✅ Preview server works correctly at http://localhost:4173
+✅ Function names now match spec exactly (lines 101-114 of implementation plan)
+
+### Files Modified
+- `src/hooks/useLocalStorageTodos.ts` - Renamed loadTodosFromStorage → loadTodos, saveTodosToStorage → saveTodos
+
+### Commit
+```
+commit 31a25ca
+fix: rename functions to match spec
+
+Rename loadTodosFromStorage → loadTodos
+Rename saveTodosToStorage → saveTodos
+Resolves spec compliance issue from verify verdict.
+```
